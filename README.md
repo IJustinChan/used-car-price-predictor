@@ -4,6 +4,10 @@ An end-to-end machine learning project that predicts used car listing prices and
 
 The final **LightGBM** model achieved a test MAE of **$5,152.11** and an **R² of 0.89**.
 
+**[Live Demo](https://used-car-price-predictor-5cgq.onrender.com/)**
+
+> Note: The application is hosted on Render's free tier and may take a minute to start after a period of inactivity.
+
 ## Dataset
 
 The project uses the [Used Car Price Prediction Dataset](https://www.kaggle.com/datasets/taeefnajib/used-car-price-prediction-dataset) from Kaggle, containing 4,009 original vehicle listings.
@@ -40,6 +44,8 @@ Model year, horsepower, mileage, engine size, and brand were the most influentia
 
 The Flask application provides an interactive form with dynamic brand and model selection, input validation, and optional engine specifications. Predictions use the saved preprocessing and LightGBM pipeline without retraining.
 
+The application is deployed on Render and can be accessed through the [live demo](https://used-car-price-predictor-5cgq.onrender.com/).
+
 ![Web Application Preview](images/app_preview.png)
 
 ## Project Structure
@@ -66,10 +72,11 @@ used-car-price-predictor/
 │   └── index.html
 ├── requirements.txt
 ├── README.md
+├── .python-version
 └── .gitignore
 ```
 
-## Getting Started
+## Local Setup
 
 ### 1. Clone the repository
 
@@ -99,5 +106,5 @@ Navigate to http://127.0.0.1:5000 in your browser.
 The model is limited by dataset size, uneven representation of vehicle models, and missing information about vehicle condition, maintenance history, and location. Test results apply to the restricted dataset; predictions may differ from real market or transaction prices, particularly for vehicles outside the evaluated price range.
 
 ## Technologies
+Python · pandas · NumPy · scikit-learn · LightGBM · XGBoost · SHAP · Matplotlib · Jupyter Notebook · Joblib · Flask · HTML · CSS · JavaScript · Render
 
-Python · pandas · NumPy · scikit-learn · LightGBM · XGBoost · SHAP · Matplotlib · Jupyter Notebook · Joblib · Flask · HTML · CSS · JavaScript
