@@ -38,13 +38,16 @@ input, select {
 input::placeholder { color: #748393; }
 select:disabled { background: #eef2f5; color: #748393; }
 input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px solid #238c89; outline-offset: 2px; }
+.form-actions { display: flex; gap: 12px; margin-top: 24px; }
 button {
     display: flex; align-items: center; justify-content: space-between;
-    width: 100%; margin-top: 24px; padding: 12px 17px; background: var(--accent);
+    flex: 1; width: 100%; padding: 12px 17px; background: var(--accent);
     color: #fff; border: 0; border-radius: 8px; font: inherit; font-weight: 650; cursor: pointer;
 }
 button:hover { background: #125754; }
 button span { font-size: 20px; }
+.clear-button { background: #eef2f5; color: var(--ink); }
+.clear-button:hover { background: #dce3e9; }
 .result-panel { border-top: 4px solid var(--accent); padding-top: 23px; }
 .result-panel p { color: var(--muted); font-size: 14px; }
 .price { color: var(--accent); font-size: clamp(32px, 4vw, 49px); letter-spacing: -2px; font-weight: 740; line-height: 1.2; margin-top: 19px; overflow-wrap: anywhere; }

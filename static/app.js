@@ -1,6 +1,8 @@
 const modelsByBrand = JSON.parse(document.getElementById("models-data").textContent);
 const brandSelect = document.getElementById("brand");
 const modelSelect = document.getElementById("model");
+const form = document.querySelector(".form-panel");
+const clearButton = document.getElementById("clear-form");
 
 function updateModels(selectedModel = "") {
     const models = modelsByBrand[brandSelect.value] || [];
@@ -15,3 +17,15 @@ function updateModels(selectedModel = "") {
 
 brandSelect.addEventListener("change", () => updateModels());
 updateModels(modelSelect.value);
+
+clearButton.addEventListener("click", () => {
+    form.querySelectorAll("input").forEach(input => {
+        input.value = "";
+    });
+
+    form.querySelectorAll("select").forEach(select => {
+        select.selectedIndex = 0;
+    });
+
+    updateModels();
+});

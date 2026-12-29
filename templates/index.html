@@ -28,7 +28,10 @@
             <form method="post" class="panel form-panel" action="{{ url_for('index') }}">
                 <div class="panel-heading">
                     <h2>Vehicle details</h2>
-                    <p>Leave horsepower or engine size blank if unknown.</p>
+                    <p>
+                        Providing horsepower and engine size is recommended for more accurate predictions. 
+                        If left blank, the model will use median values from the training data.
+                    </p>
                 </div>
                 {% if error %}
                     <div class="notice" role="alert">{{ error }}</div>
@@ -80,7 +83,10 @@
                     </div>
                     {% endfor %}
                 </div>
-                <button type="submit">Estimate price <span aria-hidden="true">→</span></button>
+                <div class="form-actions">
+                    <button type="submit">Estimate price <span aria-hidden="true">→</span></button>
+                    <button type="button" class="clear-button" id="clear-form">Clear fields</button>
+                </div>
             </form>
             <aside class="panel result-panel" aria-live="polite">
                 <h2>Estimated listing price</h2>
@@ -97,7 +103,24 @@
                 {% endif %}
                 <hr>
                 <h3>About this estimate</h3>
-                <p>The model was evaluated on everyday and selected premium vehicle listings priced at $100,000 USD or below. Listing prices may differ from final sale prices.</p>
+                <p>
+                    Predictions are generated using a LightGBM machine learning
+                    model. Estimates may differ from actual market prices due
+                    to vehicle condition, location, and market conditions.
+                </p>
+
+                <p>
+                    The model is intended for mainstream and premium used
+                    vehicles priced at $100,000 USD or below.
+                </p>
+
+                <hr>
+
+                <h3>Model performance</h3>
+                <p>Test MAE: $5,152.11</p>
+                <p>Test RMSE: $7,405.49</p>
+                <p>Test R²: 0.89</p>
+                <p>Individual prediction errors may vary.</p>
             </aside>
         </div>
         <noscript><p>Enable JavaScript to update the available models when you choose a brand.</p></noscript>

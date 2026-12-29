@@ -1,11 +1,13 @@
 from pathlib import Path
+import os
 
-from flask import Flask, render_template, request
+from flask import Flask, redirect, render_template, request, session, url_for
 
 from src.prediction import CATEGORICAL_FIELDS, load_bundle, predict_price, year_bounds
 
 
 app = Flask(__name__)
+app.config["SECRET_KEY"] = os.environ.get("FLASK_SECRET_KEY", "dev-only-change-this-key")
 MODEL_PATH = Path(__file__).resolve().parent / "models" / "lightgbm_model.joblib"
 
 
@@ -25,21 +27,31 @@ def index():
             setup_error="The model bundle could not be loaded. Re-export it using the same Python environment used for training."
         ), 503
 
-    values = request.form.to_dict() if request.method == "POST" else {}
-    estimate = None
-    error = None
-    status = 200
+    if request.method == "GET":
+        state = session.pop("prediction_state", {})
+        values = state.get("values", {})
+        estimate = state.get("estimate")
+        error = state.get("error")
+    else:
+        values = request.form.to_dict()
+        estimate = None
+        error = None
 
     if request.method == "POST":
         try:
             estimate = predict_price(values, bundle)
         except ValueError as exc:
             error = str(exc)
-            status = 400
         except Exception:
             app.logger.exception("Prediction failed.")
             error = "Prediction failed. Check that the model and its dependencies match the training environment."
-            status = 500
+
+        session["prediction_state"] = {
+            "values": values,
+            "estimate": estimate,
+            "error": error,
+        }
+        return redirect(url_for("index"))
 
     min_year, max_year = year_bounds(bundle)
     return render_template(
@@ -53,7 +65,7 @@ def index():
         max_year=max_year,
         estimate=estimate,
         error=error,
-    ), status
+    )
 
 
 if __name__ == "__main__":
