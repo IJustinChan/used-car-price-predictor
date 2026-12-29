@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Used Car Price Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="masthead">
+        <div class="container heading">
+            <a class="wordmark" href="{{ url_for('index') }}">Used Car Price Predictor</a>
+            <span class="market">USD · US vehicle listings</span>
+        </div>
+    </header>
+    <main class="container">
+        <section class="intro">
+            <h1>Estimate your car's listing price.</h1>
+            <p>Enter the vehicle details below to generate an estimate from the trained LightGBM model.</p>
+        </section>
+        {% if setup_error %}
+            <div class="notice" role="alert">
+                <h2>Model not available</h2>
+                <p>{{ setup_error }}</p>
+            </div>
+        {% else %}
+        <div class="layout">
+            <form method="post" class="panel form-panel" action="{{ url_for('index') }}">
+                <div class="panel-heading">
+                    <h2>Vehicle details</h2>
+                    <p>Leave horsepower or engine size blank if unknown.</p>
+                </div>
+                {% if error %}
+                    <div class="notice" role="alert">{{ error }}</div>
+                {% endif %}
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="brand">Brand</label>
+                        <select id="brand" name="brand" required>
+                            <option value="" disabled {% if not values.get('brand') %}selected{% endif %}>Select brand</option>
+                            {% for brand in brands %}
+                            <option value="{{ brand }}" {% if values.get('brand') == brand %}selected{% endif %}>{{ brand }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="model">Model</label>
+                        <select id="model" name="model" required>
+                            <option value="" disabled {% if not values.get('model') %}selected{% endif %}>Select model</option>
+                            {% for model in models_by_brand.get(values.get('brand'), []) %}
+                                <option value="{{ model }}" {% if values.get('model') == model %}selected{% endif %}>{{ model }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="model_year">Model year</label>
+                        <input id="model_year" name="model_year" type="number" min="{{ min_year }}" max="{{ max_year }}" step="1" placeholder="e.g. 2020" value="{{ values.get('model_year', '') }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="mileage">Mileage (miles)</label>
+                        <input id="mileage" name="mileage" type="number" min="0" step="any" placeholder="e.g. 45000" value="{{ values.get('mileage', '') }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="horsepower">Horsepower (hp) <span class="optional">Optional</span></label>
+                        <input id="horsepower" name="horsepower" type="number" min="0" step="any" placeholder="e.g. 200" value="{{ values.get('horsepower', '') }}">
+                    </div>
+                    <div class="field">
+                        <label for="engine_size">Engine size (L) <span class="optional">Optional</span></label>
+                        <input id="engine_size" name="engine_size" type="number" min="0" step="any" placeholder="e.g. 2.5" value="{{ values.get('engine_size', '') }}">
+                    </div>
+                    {% for field, label in categorical_fields.items() %}
+                    <div class="field">
+                        <label for="{{ field }}">{{ label }}</label>
+                        <select name="{{ field }}" id="{{ field }}" required>
+                            <option value="" disabled {% if not values.get(field) %}selected{% endif %}>Select {{ label|lower }}</option>
+                            {% for choice in options[field] %}
+                            <option value="{{ choice }}" {% if values.get(field) == choice %}selected{% endif %}>{{ choice }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="submit">Estimate price <span aria-hidden="true">→</span></button>
+            </form>
+            <aside class="panel result-panel" aria-live="polite">
+                <h2>Estimated listing price</h2>
+                {% if estimate is not none %}
+                    <div class="price">&#36;{{ "{:,.0f}".format(estimate) }}</div>
+                    <div class="currency">US dollars</div>
+                    <p class="vehicle">{{ values.get('model_year') }} {{ values.get('brand') }} {{ values.get('model') }}</p>
+                    {% if estimate > 100000 %}
+                        <p class="notice">This estimate exceeds the model's evaluated price range. Treat it as uncertain.</p>
+                    {% endif %}
+                {% else %}
+                    <p class="empty-result">—</p>
+                    <p>Your estimate will appear here once you submit the vehicle details.</p>
+                {% endif %}
+                <hr>
+                <h3>About this estimate</h3>
+                <p>The model was evaluated on everyday and selected premium vehicle listings priced at $100,000 USD or below. Listing prices may differ from final sale prices.</p>
+            </aside>
+        </div>
+        <noscript><p>Enable JavaScript to update the available models when you choose a brand.</p></noscript>
+        <script id="models-data" type="application/json">{{ models_by_brand|tojson }}</script>
+        <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+        {% endif %}
+    </main>
+</body>
+</html>
